@@ -1,0 +1,332 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LUCUS DEVELOPER | Game Developer Portfolio</title><meta name="description" content="LUCUS DEVELOPER is an independent game developer portfolio. Crafting worlds. Creating experiences."><meta property="og:title" content="LUCUS DEVELOPER | Game Developer Portfolio"><meta name="claude:search" content="The LUCUS DEVELOPER black-and-gold portfolio site for an independent game developer, with four game concept cards, project pop-ups, skills, a development lab and contact links. Personal details are editable placeholders.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config={theme:{extend:{colors:{ink:'#080808',panel:'#121212',gold:'#D6BC83',pale:'#E8D8AA',mute:'#999999'},fontFamily:{display:['Sora','sans-serif'],sans:['Space Grotesk','sans-serif']}}}}</script>
+<style type="text/tailwindcss">@tailwind base;@tailwind components;@tailwind utilities;
+:root{color-scheme:dark;--color-ink:#080808;--color-pale:#E8D8AA;--color-gold:#D6BC83;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}header{padding-top:env(safe-area-inset-top,0px)}
+html{scroll-behavior:smooth} body{background:var(--color-ink);color:#f5f5f5;font-family:"Space Grotesk",sans-serif}
+h1,h2,h3{font-family:Sora,sans-serif;line-height:1.05}
+section{scroll-margin-top:5rem}
+:focus-visible{outline:2px solid var(--color-pale);outline-offset:3px}
+@layer components{.btn{display:inline-block;border-radius:99px;padding:.75rem 1.5rem;border:1px solid rgb(214 188 131/.4)}
+.btn:hover{border-color:var(--color-pale)}
+.solid{background:var(--color-gold);color:#080808;font-weight:500}
+.glass{background:rgb(255 255 255/.04);border:1px solid rgb(214 188 131/.25);backdrop-filter:blur(10px);border-radius:1rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+figure img,article img{transition:transform .5s}figure:hover img,article:hover img{transform:scale(1.05)}
+</style></head><body><div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/framer-motion@11.11.0/dist/framer-motion.js"></script>
+<script>"use strict";
+const { useEffect, useState } = React;
+const { AnimatePresence, MotionConfig, motion, useScroll, useTransform } = Motion;
+const icon = g => ({ className = "" }) => React.createElement("span", { "aria-hidden": "true", className: className }, g);
+const Menu = icon("☰"), X = icon("✕"), ArrowLeft = icon("←"), ArrowRight = icon("→"), Play = icon("▶"), Mail = icon("✉");
+// Edit everything here. Put images in /public and set e.g. image: "/echo.webp"
+const me = {
+    name: "LUCUS DEVELOPER", tagline: "CRAFTING WORLDS. CREATING EXPERIENCES.", email: "myxorin26@gmail.com", photo: "", video: "",
+    links: { GitHub: "https://github.com/", LinkedIn: "https://linkedin.com/", "itch.io": "https://itch.io/" },
+    facts: { Experience: "Add your development experience", Education: "Add your education", Achievements: "Add real achievements", Background: "Add your professional background" },
+};
+const base = { status: "Concept design", engine: "Your engine", role: "Add your actual contribution", image: "", shots: [], video: "",
+    process: "Add notes on how you designed and tested this.", tech: "Your languages and tools" };
+const games = [
+    { ...base, title: "The Last Echo", genre: "Story-driven adventure", tone: "#b7793f",
+        text: "A courier follows recordings left by a vanished town.", mechanics: ["Branching dialogue", "Quests", "Character relationships"] },
+    { ...base, title: "The Hollow", genre: "Psychological survival horror", tone: "#2f5d62",
+        text: "An abandoned clinic rearranges itself when you look away.", mechanics: ["Limited light", "Environmental storytelling", "Stealth"] },
+    { ...base, title: "Operation: Black Veil", genre: "Tactical FPS concept", tone: "#6b7045",
+        text: "Plan an entry, then adapt when the intel proves wrong.", mechanics: ["Mission planning", "Enemy awareness", "Level routes"] },
+    { ...base, title: "Project: Ascension", genre: "Action adventure", tone: "#8e2f25",
+        text: "Climb a broken citadel, earning abilities from its guardians.", mechanics: ["Combo combat", "Abilities", "Boss encounters"] },
+];
+const skills = {
+    "Game development": ["Gameplay programming", "Game mechanics", "Character systems", "Enemy AI", "Game logic", "Level design"],
+    "Game technologies": ["Your game engine", "Your programming languages", "Your development tools"],
+    "Game design": ["Storytelling", "Mission design", "UI/UX", "Combat systems", "Prototyping"],
+};
+const lab = ["Gameplay prototype", "Mechanics experiment", "Character controller", "AI experiment", "UI system", "Environment study", "Technical demo"]
+    .map(title => ({ title, image: "", video: "" }));
+// Reference games made by OTHER studios. [title, year, categories, Steam app id, overview, why it is a reference]
+// To use your own image file, put it in /public and set art[title] = "/file.jpg".
+const art = {};
+const filters = ["All", "Story", "Horror", "FPS", "Action", "Open world"];
+const refs = [
+    ["The Last of Us Part I", 2022, ["Story", "Action"], 1888930, "A smuggler escorts a girl across a ruined America.", "Character-driven pacing"],
+    ["The Last of Us Part II", 2020, ["Story", "Action"], 2531310, "A story of revenge told from two sides.", "Perspective and tension"],
+    ["Red Dead Redemption 2", 2018, ["Story", "Open world", "Action"], 1174180, "An outlaw gang unravels at the end of the frontier era.", "A world that reacts to the player"],
+    ["God of War Ragnarök", 2022, ["Story", "Action"], 2322010, "Kratos and Atreus face the coming of Ragnarök.", "Weighty combat and boss design"],
+    ["Ghost of Tsushima", 2020, ["Story", "Action", "Open world"], 2215430, "A samurai resists the Mongol invasion of Tsushima.", "Art direction and guidance without clutter"],
+    ["Uncharted 4", 2016, ["Story", "Action"], 1659420, "Nathan Drake returns for one last treasure hunt.", "Set pieces and traversal"],
+    ["Resident Evil 4 Remake", 2023, ["Horror", "Action"], 2050650, "Leon searches a hostile village for the president's daughter.", "Pressure and resource management"],
+    ["Resident Evil Village", 2021, ["Horror"], 1196590, "Ethan Winters searches a strange village for his daughter.", "Variety between horror spaces"],
+    ["Silent Hill 2 Remake", 2024, ["Horror", "Story"], 2124490, "A letter draws James to a fog-covered town.", "Psychological atmosphere and sound"],
+    ["Alan Wake 2", 2023, ["Horror", "Story"], 0, "Two protagonists confront a horror story that rewrites reality.", "Lighting and narrative structure", "https://www.alanwake.com/"],
+    ["Outlast", 2013, ["Horror"], 238320, "A journalist explores an asylum with only a camera.", "Vulnerability without weapons"],
+    ["The Evil Within", 2014, ["Horror", "Action"], 268050, "A detective is trapped in a shifting nightmare.", "Survival encounters"],
+    ["Call of Duty: Modern Warfare", 2019, ["FPS"], 2000950, "A modern military campaign with multiplayer.", "Weapon feel and audio"],
+    ["Call of Duty: Black Ops", 2010, ["FPS", "Story"], 42700, "A Cold War campaign of covert operations.", "Mission variety"],
+    ["Battlefield 2042", 2021, ["FPS"], 1517290, "Large team battles in a near-future conflict.", "Large-scale combat systems"],
+    ["Ready or Not", 2023, ["FPS"], 1144200, "SWAT teams clear high-risk scenes.", "Deliberate tactics and team AI"],
+    ["Rainbow Six Siege", 2015, ["FPS"], 359550, "Attackers and defenders fight over destructible sites.", "Destruction and teamwork"],
+    ["Counter-Strike 2", 2023, ["FPS"], 730, "Round-based competitive team shooting.", "Map balance and precision"],
+    ["Grand Theft Auto V", 2013, ["Open world", "Action"], 271590, "Three criminals plan heists around Los Santos.", "Switching characters and world density"],
+    ["Cyberpunk 2077", 2020, ["Open world", "Story", "Action"], 1091500, "A mercenary chases survival in Night City.", "City design and player choice"],
+    ["Marvel's Spider-Man 2", 2023, ["Open world", "Action"], 2651280, "Peter and Miles defend New York.", "Joyful movement"],
+    ["Assassin's Creed Valhalla", 2020, ["Open world", "Action"], 2208920, "A Viking leads a clan to settle in England.", "Exploration and settlement building"],
+    ["Far Cry 6", 2021, ["Open world", "FPS", "Action"], 2369390, "A guerrilla fights a dictator on a Caribbean island.", "Player freedom in encounters"],
+].map(([title, year, cats, id, text, why, site]) => ({ title, year, cats, text, why, id,
+    url: site || "https://store.steampowered.com/app/" + id }));
+// Original vector illustrations, drawn in code. Replace any with your own image path.
+function scene(kind, v = 0) {
+    const G = "#D6BC83";
+    const R = (x, y, w, h, f, o = 1, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" opacity="${o}"/>`;
+    const C = (x, y, r, f, o = 1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" opacity="${o}"/>`;
+    const P = (d, f, o = 1) => `<path d="${d}" fill="${f}" opacity="${o}"/>`;
+    const L = (d, s = G, w = 3, o = 1) => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" opacity="${o}"/>`;
+    const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+    const person = (x, y, s = 1, f = "#050505") => `<g transform="translate(${x} ${y}) scale(${s})" fill="${f}"><circle cy="-92" r="13"/><path d="M-20-76H20L27-20 15-22 19 40H5L0-8-5 40H-19L-15-22-27-20Z"/></g>`;
+    const tones = { town: "#a8692f", clinic: "#27565c", tactical: "#69704a", ascend: "#8e2f25" };
+    let s = "";
+    if (kind === "town")
+        s = C(560, 130, 62, "#f3d9a0", .85)
+            + many(9, i => { const x = i * 95 - 20, h = 90 + (i * 67) % 130; return P(`M${x} 330V${330 - h}L${x + 40} ${300 - h}L${x + 80} ${330 - h}V330Z`, "#1a120d") + R(x + 18, 350 - h, 12, 18, "#f0c06a", i % 3 ? .15 : .9); })
+            + P("M0 330H800V450H0Z", "#100b08") + P("M370 330H430L640 450H160Z", "#4a3322", .7)
+            + many(3, i => R(0, 270 + i * 40, 800, 22, "#e8c99a", .08)) + L("M150 360V210H180") + C(180, 220, 30, "#f7d58c", .3) + person(400, 380);
+    else if (kind === "clinic")
+        s = P("M0 0L330 150V300L0 450Z", "#0b1719") + P("M800 0L470 150V300L800 450Z", "#081113") + P("M0 450L330 300H470L800 450Z", "#11181a")
+            + R(330, 150, 140, 150, "#9fd0cc", .55) + many(4, i => { const k = i * 70; return L(`M${40 + k} ${430 - k / 2}V${40 + k / 2}M${760 - k} ${430 - k / 2}V${40 + k / 2}`, "#5d8a8b", 3, .35) + R(360 + i, 20 + i * 34, 80 - i * 14, 8, "#cfe", .8 - i * .15); })
+            + person(400, 300, .95) + L("M120 450L210 385M210 385H300", "#6b8587", 6, .6);
+    else if (kind === "tactical")
+        s = many(8, i => R(i * 108, 90 + (i * 53) % 110, 90, 300, "#20241a", .9) + R(i * 108 + 20, 130 + (i * 53) % 110, 14, 20, "#b9bd90", .25))
+            + P("M0 330H800V450H0Z", "#12140e") + R(60, 300, 130, 80, "#2c3022") + R(590, 320, 160, 70, "#2c3022") + L("M60 300L190 380M190 300L60 380", "#555b40")
+            + many(3, i => person(300 + i * 85, 390 + (i % 2) * 15, 1.15) + L(`M${290 + i * 85} ${335 + (i % 2) * 15}h62`, "#050505", 9)) + L("M620 60h60M650 30v60", G, 2, .7) + C(650, 60, 18, "none") + L("M632 60a18 18 0 1036 0 18 18 0 10-36 0", G, 2, .7);
+    else if (kind === "ascend")
+        s = C(400, 190, 130, "#ff9b52", .35) + C(400, 190, 75, "#ffd58a", .8)
+            + P("M0 450V260L110 160 190 290 260 220 330 450Z", "#1c0907") + P("M800 450V210L700 130 610 300 540 240 470 450Z", "#160705")
+            + many(5, i => R(340 + i * 4, 110 - i * 22, 120 - i * 8, 8, "#2a0d09", .8)) + P("M250 450L350 340H450L560 450Z", "#090303")
+            + P("M385 265Q300 300 310 390L395 320Z", "#5c1510") + person(400, 320, 1.3) + L("M425 250L500 120", "#f6e3b4", 7);
+    else {
+        const panel = R(40, 40, 720, 370, "#141414", 1, 14) + R(40, 40, 720, 34, "#222") + many(3, i => C(62 + i * 20, 57, 5, G, 1 - i * .3));
+        const grid = many(12, i => L(`M${60 + i * 62} 90V390M60 ${90 + i * 27}H740`, "#fff", 1, .07));
+        const parts = {
+            code: () => many(12, i => R(70 + (i % 4 % 3) * 34, 100 + i * 24, 90 + (i * 83) % 230, 9, i % 3 ? "#777" : G, .85, 4)) + R(520, 100, 210, 280, "#0b0b0b") + person(625, 320, 1.2, G),
+            mechanics: () => grid + L("M110 340Q260 60 420 340T700 180", G, 4) + C(420, 340, 18, G) + R(90, 340, 150, 24, "#444") + R(520, 250, 140, 24, "#444"),
+            character: () => grid + person(400, 300, 2.3, G) + L("M400 90V390M290 115H510M290 250H510", "#fff", 1, .3) + many(4, i => R(590, 130 + i * 55, 120, 12, "#555", 1, 6) + C(620 + i * 25, 136 + i * 55, 10, G)),
+            ai: () => grid + L("M150 300L280 150 440 260 600 130 680 320 440 260 280 340 150 300", G, 2) + [[150, 300], [280, 150], [440, 260], [600, 130], [680, 320], [280, 340]].map(([x, y], i) => C(x, y, 16, i === 2 ? "#c8503c" : G)).join("") + C(440, 260, 75, "#c8503c", .18),
+            level: () => grid + [[90, 110, 200, 120], [330, 110, 150, 240], [520, 170, 200, 100], [90, 270, 200, 100]].map(a => R(...a, "#2b2a25") + L(`M${a[0]} ${a[1]}h${a[2]}v${a[3]}h-${a[2]}Z`)).join("") + L("M180 170H400V220H620", "#fff", 3, .7) + C(620, 220, 10, "#c8503c"),
+            world: () => R(60, 90, 680, 300, "#1d2c33") + C(590, 160, 35, "#f3d9a0") + P("M60 390L250 170 390 330 500 220 740 390Z", "#3d4a3b") + many(10, i => P(`M${90 + i * 68} 390l22-${55 + (i * 29) % 40} 22 ${55 + (i * 29) % 40}Z`, "#131b12")),
+            ui: () => R(60, 90, 680, 300, "#20242a") + R(85, 110, 220, 16, "#c8503c", 1, 8) + R(85, 138, 160, 16, G, 1, 8) + C(660, 165, 55, "#0d0d0d", .8) + C(672, 150, 6, G) + many(5, i => R(245 + i * 64, 315, 52, 52, "#0d0d0d", .9, 8) + C(271 + i * 64, 341, 12, G, 1 - i * .18)) + L("M385 230h30M400 215v30", "#fff", 2),
+            anim: () => many(6, i => person(130 + i * 108, 260 - (i % 3) * 25, 1.1, `rgba(214,188,131,${.2 + i * .16})`)) + L("M80 340H720", "#666") + many(24, i => R(80 + i * 27, 355, 3, i % 4 ? 10 : 22, G)),
+            proto: () => grid + P("M250 200L400 130 550 200 400 270Z", "#cbb27a") + P("M250 200V310L400 380V270Z", "#776441") + P("M550 200V310L400 380V270Z", "#9d875a") + C(400, 150, 28, "#eee") + L("M150 150h90M195 105v90", "#c8503c", 4),
+        };
+        s = panel + (parts[kind] || parts.code)();
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${tones[kind] || "#3a3020"}"/><stop offset="1" stop-color="#080808"/></linearGradient></defs>${R(0, 0, 800, 450, "url(#g)")}${v ? `<g transform="translate(${v === 1 ? -200 : -350} ${v === 1 ? -110 : -230}) scale(1.5)">${s}</g>` : s}</svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+["town", "clinic", "tactical", "ascend"].forEach((k, i) => { games[i].image = scene(k); games[i].shots = [0, 1, 2].map(v => scene(k, v)); });
+["proto", "mechanics", "character", "ai", "ui", "world", "code"].forEach((k, i) => { lab[i].image = scene(k); });
+me.photo = scene("character");
+const craft = [["Gameplay Programming", "code"], ["Game Mechanics", "mechanics"], ["Character Development", "character"], ["Enemy AI Systems", "ai"], ["Level Design", "level"], ["Environment Creation", "world"], ["Game UI/UX", "ui"], ["Animation Systems", "anim"], ["Game Prototyping", "proto"]];
+const nav = ["Projects", "Inspiration", "About", "Skills", "Lab", "Contact"];
+const Art = ({ src, tone = "#6d5a32", label, className = "" }) => (React.createElement("div", { className: "relative overflow-hidden " + className, style: { background: `radial-gradient(circle at 65% 25%, ${tone}, #121212 55%, #080808)` } }, src ? React.createElement("img", { src: src, alt: label, loading: "lazy", className: "h-full w-full object-cover" })
+    : React.createElement("span", { className: "absolute inset-0 grid place-items-center p-4 text-center text-sm text-white/45" }, label)));
+const Media = ({ video, image, label, tone }) => video
+    ? React.createElement("video", { src: video, poster: image, controls: true, className: "aspect-video w-full rounded-xl" })
+    : React.createElement(Art, { src: image, tone: tone, label: label, className: "aspect-video rounded-xl" });
+const Section = ({ id, title, children }) => (React.createElement("section", { id: id, className: "mx-auto max-w-6xl px-5 py-20" },
+    React.createElement("h2", { className: "mb-10 max-w-3xl text-3xl font-extrabold md:text-5xl" }, title),
+    children));
+const Logo = ({ big }) => (React.createElement("span", { className: "inline-flex flex-col leading-none font-display", role: "img", "aria-label": me.name },
+    React.createElement("span", { className: "font-extrabold text-gold " + (big ? "text-6xl md:text-8xl" : "text-2xl") }, "LUCUS"),
+    React.createElement("span", { className: "font-semibold text-white uppercase " + (big ? "mt-3 text-base md:text-2xl tracking-[.55em]" : "mt-1 text-[10px] tracking-[.42em]") }, "Developer")));
+function Cover({ g, className }) {
+    const [bad, setBad] = useState(false);
+    const src = art[g.title] || (g.id ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${g.id}/header.jpg` : "");
+    return (React.createElement("div", { className: "overflow-hidden bg-panel aspect-[460/215] " + className }, src && !bad ? React.createElement("img", { src: src, alt: g.title + " promotional art", loading: "lazy", onError: () => setBad(true), className: "h-full w-full object-cover transition duration-500 group-hover:scale-105" })
+        : React.createElement("div", { className: "relative h-full" },
+            React.createElement("img", { src: scene(g.cats.includes("Horror") ? "clinic" : g.cats.includes("FPS") ? "tactical" : g.cats.includes("Open world") ? "world" : "ascend"), alt: "Genre illustration", className: "h-full w-full object-cover" }),
+            React.createElement("span", { className: "absolute inset-x-0 bottom-0 bg-black/70 p-2 text-center font-display text-gold" }, g.title))));
+}
+function Inspiration() {
+    const [f, setF] = useState("All"), [g, setG] = useState(null);
+    const list = refs.filter(x => f === "All" || x.cats.includes(f));
+    useEffect(() => {
+        if (!g)
+            return;
+        const key = e => e.key === "Escape" && setG(null);
+        addEventListener("keydown", key);
+        document.body.style.overflow = "hidden";
+        return () => { removeEventListener("keydown", key); document.body.style.overflow = ""; };
+    }, [g]);
+    const scroll = d => document.getElementById("rail").scrollBy({ left: d * 340, behavior: "smooth" });
+    return (React.createElement(Section, { id: "inspiration", title: "Games that inspire me" },
+        React.createElement("p", { className: "-mt-6 mb-6 text-gold" },
+            "Reference games \u2014 inspiration. Made by other studios, not by ",
+            me.name,
+            "."),
+        React.createElement("div", { className: "mb-6 flex flex-wrap gap-2" }, filters.map(x => React.createElement("button", { key: x, "aria-pressed": f === x, onClick: () => { setF(x); document.getElementById("rail").scrollLeft = 0; }, className: "btn text-sm " + (f === x ? "solid" : "") }, x))),
+        React.createElement("div", { id: "rail", className: "flex snap-x gap-5 overflow-x-auto pb-4" }, list.map(x => (React.createElement(motion.article, { layout: true, key: x.title, whileHover: { y: -6 }, className: "group glass w-[82%] shrink-0 snap-start overflow-hidden sm:w-80" },
+            React.createElement(Cover, { g: x }),
+            React.createElement("div", { className: "p-4" },
+                React.createElement("h3", { className: "text-lg" }, x.title),
+                React.createElement("p", { className: "text-sm text-gold" },
+                    x.cats.join(", "),
+                    ", ",
+                    x.year),
+                React.createElement("p", { className: "my-3 min-h-12 text-sm text-mute" }, x.text),
+                React.createElement("button", { className: "btn", onClick: () => setG(x) }, "Explore game")))))),
+        React.createElement("div", { className: "mt-2 flex gap-2" },
+            React.createElement("button", { className: "btn", "aria-label": "Scroll left", onClick: () => scroll(-1) },
+                React.createElement(ArrowLeft, { size: 18 })),
+            React.createElement("button", { className: "btn", "aria-label": "Scroll right", onClick: () => scroll(1) },
+                React.createElement(ArrowRight, { size: 18 }))),
+        React.createElement(AnimatePresence, null, g && (React.createElement(motion.div, { className: "fixed inset-0 z-50 overflow-y-auto bg-black/85 p-3 md:p-10", initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, onClick: () => setG(null) },
+            React.createElement("div", { role: "dialog", "aria-modal": "true", "aria-label": g.title, onClick: e => e.stopPropagation(), className: "mx-auto max-w-2xl rounded-2xl border border-gold/30 bg-panel p-5" },
+                React.createElement("button", { autoFocus: true, className: "btn mb-4", "aria-label": "Close", onClick: () => setG(null) },
+                    React.createElement(X, { size: 18 })),
+                React.createElement(Cover, { g: g, className: "rounded-xl" }),
+                React.createElement("h3", { className: "mt-5 text-3xl" }, g.title),
+                React.createElement("p", { className: "text-gold" },
+                    g.cats.join(", "),
+                    ", ",
+                    g.year),
+                React.createElement("p", { className: "mt-3" }, g.text),
+                React.createElement("p", { className: "mt-4 text-gold" }, "Why it is a reference"),
+                React.createElement("p", { className: "text-mute" }, g.why),
+                React.createElement("a", { className: "btn solid mt-5", href: g.url, target: "_blank", rel: "noreferrer" }, g.id ? "View on Steam" : "Official website")))))));
+}
+function Hero() {
+    const [i, setI] = useState(0), g = games[i];
+    const y = useTransform(useScroll().scrollY, [0, 700], [0, 90]);
+    const step = d => setI((i + d + games.length) % games.length);
+    return (React.createElement("section", { id: "top", className: "relative grid min-h-screen items-center gap-8 overflow-hidden px-5 pt-24 pb-12 lg:grid-cols-[1fr_1.3fr] lg:px-16" },
+        React.createElement(motion.div, { style: { y }, className: "pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_65%_45%,rgba(214,188,131,.28),transparent_55%)]" }),
+        React.createElement("div", { className: "relative" },
+            React.createElement("h1", null,
+                React.createElement(Logo, { big: true })),
+            React.createElement("p", { className: "mt-8 font-display text-2xl md:text-3xl" }, "Beyond the game."),
+            React.createElement("p", { className: "mt-5 text-lg text-pale" }, "Independent game developer portfolio"),
+            React.createElement("p", { className: "mt-3 max-w-md text-mute" }, me.tagline),
+            React.createElement("div", { className: "mt-8 flex flex-wrap gap-3" },
+                React.createElement("a", { className: "btn solid", href: "#projects" }, "Explore projects"),
+                React.createElement("a", { className: "btn", href: "#about" }, "About me"))),
+        React.createElement("div", { className: "relative" },
+            React.createElement(AnimatePresence, { mode: "wait" },
+                React.createElement(motion.div, { key: i, initial: { opacity: 0, scale: 1.04 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0 } },
+                    React.createElement(Art, { src: g.image, tone: g.tone, label: g.title + " key art", className: "aspect-[4/3] rounded-[2rem]" }))),
+            React.createElement("div", { className: "mx-auto -mt-5 h-10 w-4/5 rounded-[50%] border-b-2 border-gold/60" }),
+            React.createElement("div", { className: "mt-4 flex items-center justify-between gap-3" },
+                React.createElement("button", { className: "btn", "aria-label": "Previous game", onClick: () => step(-1) },
+                    React.createElement(ArrowLeft, { size: 18 })),
+                React.createElement("p", { className: "text-center" },
+                    g.title,
+                    React.createElement("span", { className: "block text-sm text-mute" },
+                        g.genre,
+                        ", ",
+                        g.status.toLowerCase())),
+                React.createElement("button", { className: "btn", "aria-label": "Next game", onClick: () => step(1) },
+                    React.createElement(ArrowRight, { size: 18 }))))));
+}
+function Detail({ g, close }) {
+    useEffect(() => {
+        const key = e => e.key === "Escape" && close();
+        addEventListener("keydown", key);
+        document.body.style.overflow = "hidden";
+        return () => { removeEventListener("keydown", key); document.body.style.overflow = ""; };
+    }, [close]);
+    return (React.createElement(motion.div, { className: "fixed inset-0 z-50 overflow-y-auto bg-black/85 p-3 md:p-10", initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, onClick: close },
+        React.createElement("div", { role: "dialog", "aria-modal": "true", "aria-label": g.title, onClick: e => e.stopPropagation(), className: "mx-auto max-w-4xl rounded-2xl border border-gold/30 bg-panel p-5 md:p-8" },
+            React.createElement("button", { autoFocus: true, className: "btn mb-4", onClick: close, "aria-label": "Close" },
+                React.createElement(X, { size: 18 })),
+            React.createElement(Art, { src: g.image, tone: g.tone, label: "Banner artwork", className: "aspect-[21/9] rounded-xl" }),
+            React.createElement("h3", { className: "mt-6 text-3xl" }, g.title),
+            React.createElement("p", { className: "text-gold" }, g.genre),
+            React.createElement("p", { className: "mt-3" }, g.text),
+            React.createElement("div", { className: "my-6 grid gap-3 sm:grid-cols-3" }, [0, 1, 2].map(n => React.createElement(Art, { key: n, src: g.shots[n], tone: g.tone, label: "Concept illustration " + (n + 1), className: "aspect-video rounded-lg" }))),
+            React.createElement(Media, { video: g.video, tone: g.tone, label: "Concept illustration" }),
+            !g.video && React.createElement("p", { className: "mt-2 text-sm text-mute" }, "Concept art shown. Gameplay video coming soon."),
+            React.createElement("dl", { className: "mt-6 grid gap-5 sm:grid-cols-2" }, Object.entries({ "Core mechanics": g.mechanics.join(", "), "Development process": g.process, "Technologies": g.tech, Engine: g.engine, Status: g.status, "My role": g.role })
+                .map(([k, v]) => React.createElement("div", { key: k },
+                React.createElement("dt", { className: "text-gold" }, k),
+                React.createElement("dd", { className: "text-mute" }, v)))))));
+}
+function App() {
+    const [menu, setMenu] = useState(false), [open, setOpen] = useState(null), [close] = useState(() => () => setOpen(null));
+    return (React.createElement(MotionConfig, { reducedMotion: "user" },
+        React.createElement("header", { className: "fixed inset-x-0 top-0 z-40 bg-ink/80 backdrop-blur" },
+            React.createElement("div", { className: "flex items-center justify-between px-5 py-4 lg:px-16" },
+                React.createElement("a", { href: "#top" },
+                    React.createElement(Logo, null)),
+                React.createElement("button", { className: "md:hidden", "aria-label": "Menu", "aria-expanded": menu, onClick: () => setMenu(!menu) }, menu ? React.createElement(X, null) : React.createElement(Menu, null)),
+                React.createElement("nav", { className: (menu ? "flex" : "hidden") + " absolute inset-x-0 top-full flex-col gap-2 bg-ink p-5 md:static md:flex md:flex-row md:bg-transparent md:p-0" }, nav.map(n => React.createElement("a", { key: n, onClick: () => setMenu(false), href: "#" + n.toLowerCase(), className: "btn !py-1.5 text-sm" }, n))))),
+        React.createElement("main", null,
+            React.createElement(Hero, null),
+            React.createElement(Section, { id: "projects", title: "My development projects" },
+                React.createElement("p", { className: "-mt-6 mb-6 text-mute" }, "Artwork on these projects is concept illustration, not gameplay footage."),
+                React.createElement("div", { className: "grid gap-6 md:grid-cols-6" }, games.map((g, i) => (React.createElement(motion.article, { key: g.title, whileHover: { y: -6 }, className: "glass overflow-hidden " + (i === 0 || i === 3 ? "md:col-span-4" : "md:col-span-2") },
+                    React.createElement(Art, { src: g.image, tone: g.tone, label: g.title + " artwork", className: "h-64" }),
+                    React.createElement("div", { className: "p-5" },
+                        React.createElement("h3", { className: "text-2xl" }, g.title),
+                        React.createElement("p", { className: "text-gold" }, g.genre),
+                        React.createElement("p", { className: "my-3 text-mute" }, g.text),
+                        React.createElement("p", { className: "text-sm" },
+                            "Status: ",
+                            g.status,
+                            React.createElement("br", null),
+                            "Engine: ",
+                            g.engine,
+                            React.createElement("br", null),
+                            "My contribution: ",
+                            g.role),
+                        React.createElement("button", { className: "btn solid mt-4", onClick: () => setOpen(g) }, "View project"))))))),
+            React.createElement(Inspiration, null),
+            React.createElement(Section, { id: "about", title: "More than just playing games. Building them." },
+                React.createElement("div", { className: "grid gap-8 md:grid-cols-[1fr_2fr]" },
+                    React.createElement(Art, { src: me.photo, label: "Your profile photo", className: "aspect-square rounded-2xl" }),
+                    React.createElement("div", null,
+                        React.createElement("p", { className: "text-lg" },
+                            "I'm ",
+                            me.name,
+                            ", an independent game developer passionate about creating interactive experiences. I enjoy exploring game mechanics, gameplay programming, storytelling, level design, and the technical systems that bring virtual worlds to life."),
+                        React.createElement("dl", { className: "mt-6 grid gap-4 sm:grid-cols-2" }, Object.entries(me.facts).map(([k, v]) => React.createElement("div", { key: k },
+                            React.createElement("dt", { className: "text-gold" }, k),
+                            React.createElement("dd", { className: "text-mute" }, v))))))),
+            React.createElement(Section, { id: "skills", title: "Development skills" },
+                React.createElement("div", { className: "grid gap-5 md:grid-cols-3" }, Object.entries(skills).map(([k, list]) => (React.createElement("div", { key: k, className: "glass p-6" },
+                    React.createElement("h3", { className: "mb-4 text-xl text-pale" }, k),
+                    React.createElement("ul", { className: "space-y-2" }, list.map(s => React.createElement("li", { key: s }, s)))))))),
+            React.createElement(Section, { id: "lab", title: "Development lab" },
+                React.createElement("div", { className: "grid gap-5 sm:grid-cols-2 lg:grid-cols-3" }, lab.map(x => (React.createElement("figure", { key: x.title },
+                    React.createElement(Media, { ...x, label: "Add a clip or image" }),
+                    React.createElement("figcaption", { className: "mt-2 flex items-center gap-2" },
+                        React.createElement(Play, { size: 14, className: "text-gold" }),
+                        x.title)))))),
+            React.createElement(Section, { id: "craft", title: "Behind the code \u2014 the art of game development" },
+                React.createElement("div", { className: "grid gap-5 sm:grid-cols-2 lg:grid-cols-3" }, craft.map(([t, k]) => (React.createElement("figure", { key: t, className: "glass overflow-hidden" },
+                    React.createElement(Art, { src: scene(k), label: t + " illustration", className: "aspect-video" }),
+                    React.createElement("figcaption", { className: "p-4 font-display" }, t)))))),
+            React.createElement(Section, { id: "contact", title: "Let's create something extraordinary." },
+                React.createElement("p", { className: "mb-8 text-mute" },
+                    "Have a game idea, collaboration opportunity, or interesting project? Connect with ",
+                    me.name,
+                    "."),
+                React.createElement("div", { className: "flex flex-wrap gap-3" },
+                    React.createElement("a", { className: "btn solid", href: "https://mail.google.com/mail/?view=cm&fs=1&to=" + me.email, target: "_blank", rel: "noreferrer" },
+                        React.createElement(Mail, { size: 16, className: "mr-2 inline" }),
+                        "Email me with Gmail"),
+                    React.createElement("a", { className: "btn", href: "mailto:" + me.email }, "Use mail app"),
+                    React.createElement("button", { className: "btn", onClick: e => { const b = e.currentTarget; navigator.clipboard?.writeText(me.email).then(() => { b.textContent = "Email copied"; }).catch(() => { b.textContent = "Select the address below to copy"; }); } }, "Copy email"),
+                    React.createElement("p", { className: "w-full select-all break-all text-pale" }, me.email),
+                    Object.entries(me.links).map(([k, v]) => React.createElement("a", { key: k, className: "btn", href: v, target: "_blank", rel: "noreferrer" }, k))))),
+        React.createElement("footer", { className: "border-t border-gold/25 px-5 py-10 text-center" },
+            React.createElement(Logo, null),
+            React.createElement("p", { className: "mt-4 text-sm text-mute" }, me.tagline)),
+        React.createElement(AnimatePresence, null, open && React.createElement(Detail, { g: open, close: close }))));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App, null));
+</script></body></html>
